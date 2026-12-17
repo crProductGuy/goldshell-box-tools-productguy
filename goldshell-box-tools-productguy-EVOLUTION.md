@@ -5051,3 +5051,12 @@ one restart (the owner's cut), connection-refused lines only at boot (82 against
 or voltage lines, hardware errors steady at 16 to 38 an hour. The "[cmos] next operation 3" line, flagged above as new
 and unexplained, appears every 3 s on the healthy unit, so it is a normal heartbeat, not a fault sign. The one
 discriminating signature of the stopped unit is the refused-connection storm from the miner API.
+Second addendum, same session: the owner answered "480 a" to the dead-miner alert. Built a read-only watcher over the
+poll CSV (kinds: off the LAN, miner process dead while the box still pings, uptime not advancing, hashrate zero, and
+an information line for a restart; three consecutive polls to raise, once on start and once on clear) with 21 tests.
+Design choices: it reads a file and sends nothing to any miner and never touches power, so the 10-31 rule that nothing
+cuts power to the HS-BOXes automatically cannot be broken by it, and a test reads its own source to enforce that;
+alerts land in a log and a local toast. Phone alerts were left out on purpose: the plan said ntfy, but no server
+exists and a public topic would publish the alert text, so that is a new open question rather than a silent default.
+Verified: tests pass; on a copy of the real log it raised nothing. Not verified: the toast, and an alert end to end on a
+live fault.
