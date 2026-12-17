@@ -5012,3 +5012,36 @@ and fixed each silently; the owner asked why it was not raised. The proposal alr
 (All projects); he approved it ("It's a good idea") and it became a feedback memory with a pre-send checklist.
 Not verified: that the new watch survives to 07:00; whether September's cause was a rule the reset cleared.
 Left out: any switch command to the plug; putting the plug into the live power config (decision of 10-31 stands).
+
+## 2026-12-16, session 93f00373 (PC, Sonnet 5.5): a cold HS-BOX, found and read
+
+Goal, in the owner's words: "open the gbox claude project", then "one of the HS Boxes is cold and has a red light.
+Look into that and find what's wrong."
+Reading AGENTS.md and STATUS.md first gave the state of the HS110 swap: not started, and the owner confirmed the new
+HS110 was not yet in the supply's mains path. Probing both HS-BOXes read-only (ping, HTTP, port 4028) found HS-BOX #1
+off the network entirely (no ARP entry, no open port) while HS-BOX #2 on the same shared supply was healthy, so the
+shared supply was not the cause. The owner then reported steady red on the main LED, a slow 1 s red blink on the button
+LED, slow fans, and a dark Ethernet jack.
+Proposals and decisions: the agent proposed a cable and port swap, then a single-box DC-lead pull, never the plug that
+feeds both boxes (the 10-31 decision stands: no automatic power cuts on the HS-BOXes). The owner instead cut the whole
+supply by hand and put the new HS110 inline as a dumb switch with no address yet. Both boxes rebooted and #1 came back
+hashing, which cleared the symptom but left the cause open.
+Findings that changed the picture: (1) the MAC at #1's address matched the recorded one, so the identity is unchanged;
+(2) after the reboot #1 showed 3.75% hardware errors at 8 minutes, falling to 2.0% by 15 minutes with no new errors
+after the first 70, against 0.16% on the warm #2: a cold-start cost on the same weak chips as 11-02 (chip 16 first), not
+a new fault; (3) the miner log of #1 shows the miner process stopped on 12-15 (about 45 hours of silence) while the
+web layer and fans kept running: the miner API refused connections 25,285 times, the box sat at 19 to 20 C with fans
+at 20%. Nothing abnormal precedes the stop in the retained logs, and the fan log starts after it. Why the Ethernet
+link was dark is not explained by any log read.
+Built: a detached read-only poller for both boxes (ping, HTTP, then 4028 elapsed time, hardware errors and hashrate
+every 30 s), kept outside the repository. A read-only probe of #1 captured its chip table and three logs; the same probe
+on #2 captured only its unauthenticated reads the first time because its login failed, and a retry was under way when
+the session was saved.
+Process: the log scan ran in a bounded subagent returning conclusions only. Choices were logged as register rows and
+answered by number (the poll, the probe, the scan, the poller's extra column); the agent did not use the password in the
+SC-BOX's config for the other box and had the owner run the probe himself.
+Not verified: whether the miner stopped 12-15 about 02:00 local (the device clock is inferred as UTC+8); the meaning
+of 3,386 "[cmos] next operation 3" lines absent from the 11-02 baseline; the cause of the hang; the cause of the
+dark link; #2's logs.
+Left out: any power command; configuring the HS110 (address change is the owner's next step); an alert for a dead miner
+process (open as a register row).
