@@ -5045,3 +5045,9 @@ of 3,386 "[cmos] next operation 3" lines absent from the 11-02 baseline; the cau
 dark link; #2's logs.
 Left out: any power command; configuring the HS110 (address change is the owner's next step); an alert for a dead miner
 process (open as a register row).
+Addendum, same session: the retry on the second HS-BOX succeeded (the first login had failed for an unknown reason, a
+typo or the firmware's known intermittent failure). Its scan is the healthy-unit comparison: no gap over about a minute,
+one restart (the owner's cut), connection-refused lines only at boot (82 against 25,285 on the stopped unit), no thermal
+or voltage lines, hardware errors steady at 16 to 38 an hour. The "[cmos] next operation 3" line, flagged above as new
+and unexplained, appears every 3 s on the healthy unit, so it is a normal heartbeat, not a fault sign. The one
+discriminating signature of the stopped unit is the refused-connection storm from the miner API.
