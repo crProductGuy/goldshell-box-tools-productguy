@@ -5089,3 +5089,23 @@ Not verified: the symbolic-link refusal (that test skips on an account without t
 end on a live fault; the toast on a real desktop. Left out and stated in the module: the one-hour blind spot after a
 daylight-saving fall-back, restarts older than the last day while the watcher was down, and the watcher alerting about
 its own death (it writes a heartbeat for something else to read).
+
+## 2026-12-18, session 93f00373 (continued): the new plug, a stray address, and a decision already on record
+
+Goal, in the owner's words: "update the HW details: the HS105 has been reassigned a new address and name ... The new
+HS110 for the PSU supplying the 2 HS BOXES has its address now ... Check that you can read it." (The address is
+left out of this log on purpose.)
+The new meter plug was read-only checked (relay on, 292 W, the same figure as the owner's own watt meter, expected MAC at
+the expected address) and the hardware file and its page were updated. The same scan showed a third plug at an address
+that used to belong to the SC-BOX; the owner said it is another household plug, and a search of the live config, hooks,
+settings, scheduled tasks and the Startup folder found nothing that still points at it, so nothing was removed. The old
+standalone SC-BOX tool that hard-codes it is disabled and not running.
+Finding that changed the plan: the search showed the public repo's tests still carry the owner's real subnet. The agent
+proposed swapping the fixtures and, on its own reasoning, called the subnet weak evidence and leaned toward leaving the
+history. That contradicted a decision the owner made on 2026-11-07 (full scrub including history, "defense in depth")
+and a memory note recording it; the agent had not consulted either. The owner answered "486 a" to the narrow proposal;
+the agent held the build because the decision on record is larger, the leak-check half would block every push until the
+history is rewritten, and the prepared brief wants a replacement map shown first. The owner then chose a read-only
+inventory (gate 1) as the next step. It is running in a read-only subagent; no repository edit has been made for it.
+Not verified: the inventory result; the router reservation (an owner report, the agent cannot open the router page).
+Left out: any fixture change, any rule change in the leak check, any history rewrite (all waiting for the map).
