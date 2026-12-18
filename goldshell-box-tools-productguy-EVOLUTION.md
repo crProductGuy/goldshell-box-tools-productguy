@@ -5060,3 +5060,32 @@ alerts land in a log and a local toast. Phone alerts were left out on purpose: t
 exists and a public topic would publish the alert text, so that is a new open question rather than a silent default.
 Verified: tests pass; on a copy of the real log it raised nothing. Not verified: the toast, and an alert end to end on a
 live fault.
+
+## 2026-12-17, session 93f00373 (continued): the security pass on the alert watcher, and the fixes
+
+Goal, in the owner's words: "run the security pass on hs_alert", then "484 a" (fix the findings, one branch and PR).
+A fresh read-only reviewer, not the author, was given a written threat model and told not to edit. It found no command
+injection (alert text reaches the toast only through an environment variable) and no route to the network or power
+control, but three gaps that defeated the tool's purpose: any bad input ended the unattended loop silently; a byte-order
+mark or a changed header made it read nothing and say nothing; and nothing alerted when the poller or the watcher went
+quiet, the same "unnoticed for a day" failure it exists to catch. It also found log-line forgery through a newline in a
+box name, a NUL that crashed the toast before the state was saved, a full history replay after any state loss, string
+timestamp comparison, a partial last line read as data, path arguments that could overwrite the poll file, and nan or inf
+readings that were not treated as a dead miner. Side effect to record: the reviewer started one real, benign toast on the
+owner's PC while probing, despite a brief that said to avoid launching real toasts with hostile text.
+Decision: the owner chose to fix all findings in one branch with a test per finding (the other options were only the
+three high ones, or leaving it). Alternative considered and not taken: patching the old module in place. The module was
+rewritten around positional columns, a tail read, a validated state file and a guarded loop instead, because most
+findings shared one cause: it trusted its input.
+Built: every loop pass is guarded and errors are logged once; the file is read from its tail as positional columns,
+tolerant of a byte-order mark and bad bytes; a state file of the wrong shape is replaced; a new box is seeded from the end
+of the file so nothing is replayed; timestamps are parsed, junk and future ones dropped; everything written or shown has
+control characters stripped and length capped; the toast catches every error, uses the full path to PowerShell, and is
+capped per run; a silent poller or box raises its own alert and a state heartbeat is written; paths that are the poll
+file, each other, or a symbolic link are refused. 47 tests (the old 21 rewritten, a test per finding).
+Verified: the new tests pass; a dry run on a copy of the real poll log raised nothing; the live watcher was swapped to
+the fixed code and wrote a state file in the new shape.
+Not verified: the symbolic-link refusal (that test skips on an account without the right to make links); an alert end to
+end on a live fault; the toast on a real desktop. Left out and stated in the module: the one-hour blind spot after a
+daylight-saving fall-back, restarts older than the last day while the watcher was down, and the watcher alerting about
+its own death (it writes a heartbeat for something else to read).
