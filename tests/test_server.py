@@ -628,14 +628,14 @@ class HostHeaderTest(ServerTest):
 
     def test_the_bind_address_is_served_and_a_wildcard_bind_adds_nothing(self):
         from gbox.server import host_allowed
-        self.assertTrue(host_allowed("192.168.8.10:8765", "192.168.8.10", 8765))
-        self.assertTrue(host_allowed("localhost:8765", "192.168.8.10", 8765))     # an SSH tunnel arrives as localhost
-        self.assertFalse(host_allowed("192.168.8.10:9000", "192.168.8.10", 8765))
-        self.assertFalse(host_allowed("192.168.8.11:8765", "192.168.8.10", 8765))
+        self.assertTrue(host_allowed("192.0.2.10:8765", "192.0.2.10", 8765))
+        self.assertTrue(host_allowed("localhost:8765", "192.0.2.10", 8765))     # an SSH tunnel arrives as localhost
+        self.assertFalse(host_allowed("192.0.2.10:9000", "192.0.2.10", 8765))
+        self.assertFalse(host_allowed("192.0.2.11:8765", "192.0.2.10", 8765))
         self.assertTrue(host_allowed("[2001:db8::5]:8765", "2001:db8::5", 8765))
         self.assertTrue(host_allowed("gbox.lan:8765", "gbox.lan", 8765))
         for wildcard in ("0.0.0.0", "", "::"):
-            self.assertFalse(host_allowed("192.168.8.10:8765", wildcard, 8765), wildcard)
+            self.assertFalse(host_allowed("192.0.2.10:8765", wildcard, 8765), wildcard)
             self.assertFalse(host_allowed("0.0.0.0:8765", wildcard, 8765), wildcard)
             self.assertFalse(host_allowed("[::]:8765", wildcard, 8765), wildcard)
             self.assertTrue(host_allowed("127.0.0.1:8765", wildcard, 8765), wildcard)

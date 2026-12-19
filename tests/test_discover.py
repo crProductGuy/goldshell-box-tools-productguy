@@ -111,23 +111,23 @@ class SweepTest(unittest.TestCase):
 
 class SortTest(unittest.TestCase):
     def test_addresses_sort_numerically_not_lexicographically(self):
-        got = sorted(["192.168.8.10", "192.168.8.2:80", "10.0.0.7"], key=discover.sort_key)
-        self.assertEqual(got, ["10.0.0.7", "192.168.8.2:80", "192.168.8.10"])
+        got = sorted(["192.0.2.10", "192.0.2.2:80", "10.0.0.7"], key=discover.sort_key)
+        self.assertEqual(got, ["10.0.0.7", "192.0.2.2:80", "192.0.2.10"])
 
     def test_something_unparseable_sorts_last_without_raising(self):
-        got = sorted(["miner.local", "192.168.8.2"], key=discover.sort_key)
-        self.assertEqual(got, ["192.168.8.2", "miner.local"])
+        got = sorted(["miner.local", "192.0.2.2"], key=discover.sort_key)
+        self.assertEqual(got, ["192.0.2.2", "miner.local"])
 
 
 class TargetsTest(unittest.TestCase):
     def test_a_24_is_its_254_usable_hosts(self):
-        t = discover.targets_for("192.168.8.0/24")
+        t = discover.targets_for("192.0.2.0/24")
         self.assertEqual(len(t), 254)
-        self.assertEqual(t[0], "192.168.8.1")
-        self.assertEqual(t[-1], "192.168.8.254")
+        self.assertEqual(t[0], "192.0.2.1")
+        self.assertEqual(t[-1], "192.0.2.254")
 
     def test_a_host_address_is_accepted_and_read_as_its_network(self):
-        self.assertEqual(discover.targets_for("192.168.8.148/24"), discover.targets_for("192.168.8.0/24"))
+        self.assertEqual(discover.targets_for("192.0.2.148/24"), discover.targets_for("192.0.2.0/24"))
 
     def test_the_widest_allowed_sweep_is_1022_hosts(self):
         self.assertEqual(len(discover.targets_for("10.1.0.0/22")), discover.MAX_HOSTS)
@@ -139,12 +139,12 @@ class TargetsTest(unittest.TestCase):
         self.assertIn(str(discover.MAX_HOSTS), str(caught.exception))
 
     def test_a_bad_cidr_is_refused(self):
-        for bad in ("", "not a subnet", "192.168.8.0/33", "999.1.1.1/24", None):
+        for bad in ("", "not a subnet", "192.0.2.0/33", "999.1.1.1/24", None):
             with self.assertRaises(ValueError):
                 discover.targets_for(bad)
 
     def test_a_31_and_a_32_still_yield_the_addresses_they_hold(self):
-        self.assertEqual(discover.targets_for("192.168.8.5/32"), ["192.168.8.5"])
+        self.assertEqual(discover.targets_for("192.0.2.5/32"), ["192.0.2.5"])
 
 
 class LocalSubnetTest(unittest.TestCase):
@@ -161,7 +161,7 @@ class PrivateNetworksOnlyTest(unittest.TestCase):
     to somebody else's network from the operator's own address."""
 
     def test_the_private_ranges_a_home_lan_uses_are_allowed(self):
-        for cidr in ("192.168.8.0/24", "10.1.2.0/24", "172.16.9.0/24", "127.0.0.0/24"):
+        for cidr in ("192.168.50.0/24", "10.1.2.0/24", "172.16.9.0/24", "127.0.0.0/24"):
             self.assertTrue(discover.targets_for(cidr))
 
     def test_a_public_range_is_refused_and_the_message_says_why(self):
@@ -183,11 +183,11 @@ class ConfiguredHostMatchingTest(unittest.TestCase):
     """The skip list is matched against whatever `config.json` holds, which is not always a bare address."""
 
     def test_a_configured_host_carrying_a_scheme_or_a_path_still_matches_the_bare_address(self):
-        for entry in ("http://192.168.8.148", "http://192.168.8.148/", "192.168.8.148/mcb", "https://192.168.8.148:80"):
-            self.assertTrue(discover._names("192.168.8.148", entry), entry)
+        for entry in ("http://192.0.2.148", "http://192.0.2.148/", "192.0.2.148/mcb", "https://192.0.2.148:80"):
+            self.assertTrue(discover._names("192.0.2.148", entry), entry)
 
     def test_a_different_address_is_not_matched_by_a_scheme(self):
-        self.assertFalse(discover._names("192.168.8.149", "http://192.168.8.148"))
+        self.assertFalse(discover._names("192.0.2.149", "http://192.0.2.148"))
 
 
 class RedirectTest(unittest.TestCase):
