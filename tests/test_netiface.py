@@ -365,27 +365,27 @@ class TunnelOverlapTest(unittest.TestCase):
 
     def test_a_lan_that_overlaps_a_tunnel_is_refused_with_a_reason(self):
         self.use([
-            {"name": "Ethernet", "address": "192.168.8.182", "prefixlen": 24, "medium": "802.3"},
-            {"name": "wg0", "address": "192.168.8.9", "prefixlen": 24, "medium": ""},
+            {"name": "Ethernet", "address": "192.0.2.182", "prefixlen": 24, "medium": "802.3"},
+            {"name": "wg0", "address": "192.0.2.9", "prefixlen": 24, "medium": ""},
         ])
         with self.assertRaises(ValueError) as e:
             netiface.lan_subnet()
         said = str(e.exception)
         self.assertIn("overlaps", said)
-        self.assertIn("192.168.8.0/24", said)
+        self.assertIn("192.0.2.0/24", said)
 
     def test_a_tunnel_on_a_different_range_does_not_disturb_the_lan(self):
         self.use([
-            {"name": "Ethernet", "address": "192.168.8.182", "prefixlen": 24, "medium": "802.3"},
+            {"name": "Ethernet", "address": "192.0.2.182", "prefixlen": 24, "medium": "802.3"},
             {"name": "wg0", "address": "10.13.13.2", "prefixlen": 24, "medium": ""},
         ])
-        self.assertEqual(netiface.lan_subnet(), "192.168.8.0/24")
+        self.assertEqual(netiface.lan_subnet(), "192.0.2.0/24")
 
     def test_a_down_tunnel_still_blocks_an_overlapping_lan(self):
         """A VPN that is configured but not up must not make the overlap look resolved."""
         self.use([
-            {"name": "Ethernet", "address": "192.168.8.182", "prefixlen": 24, "medium": "802.3"},
-            {"name": "tun0", "address": "192.168.8.9", "prefixlen": 24, "connected": False},
+            {"name": "Ethernet", "address": "192.0.2.182", "prefixlen": 24, "medium": "802.3"},
+            {"name": "tun0", "address": "192.0.2.9", "prefixlen": 24, "connected": False},
         ])
         with self.assertRaises(ValueError):
             netiface.lan_subnet()
@@ -481,28 +481,28 @@ class ContainerAndSubsystemBridgeTest(unittest.TestCase):
 class LinkUpForTest(unittest.TestCase):
     """0.10.0 E: is this machine still on the miner's LAN? Read from the interface table only."""
 
-    LAN = {"name": "Ethernet", "address": "192.168.8.20", "prefixlen": 24, "medium": "802.3",
+    LAN = {"name": "Ethernet", "address": "192.0.2.20", "prefixlen": 24, "medium": "802.3",
            "connected": True, "usable": True}
 
     def test_a_connected_lan_holding_the_miner_is_up(self):
-        self.assertIs(netiface.link_up_for("192.168.8.148", every=[self.LAN]), True)
-        self.assertIs(netiface.link_up_for("192.168.8.148:80", every=[self.LAN]), True)
+        self.assertIs(netiface.link_up_for("192.0.2.148", every=[self.LAN]), True)
+        self.assertIs(netiface.link_up_for("192.0.2.148:80", every=[self.LAN]), True)
 
     def test_the_cable_out_is_down(self):
-        self.assertIs(netiface.link_up_for("192.168.8.148", every=[dict(self.LAN, connected=False)]), False)
+        self.assertIs(netiface.link_up_for("192.0.2.148", every=[dict(self.LAN, connected=False)]), False)
 
     def test_only_a_tunnel_holding_the_range_is_down(self):
         # rule 1: a VPN handing out the house range is not the house LAN
-        vpn = {"name": "tun0", "address": "192.168.8.9", "prefixlen": 24, "description": "WireGuard Tunnel",
+        vpn = {"name": "tun0", "address": "192.0.2.9", "prefixlen": 24, "description": "WireGuard Tunnel",
                "connected": True}
-        self.assertIs(netiface.link_up_for("192.168.8.148", every=[vpn]), False)
+        self.assertIs(netiface.link_up_for("192.0.2.148", every=[vpn]), False)
 
     def test_apipa_is_down(self):
         apipa = dict(self.LAN, address="169.254.3.4", prefixlen=16)
-        self.assertIs(netiface.link_up_for("192.168.8.148", every=[apipa]), False)
+        self.assertIs(netiface.link_up_for("192.0.2.148", every=[apipa]), False)
 
     def test_unknown_when_the_os_says_nothing_or_the_host_is_a_name(self):
-        self.assertIsNone(netiface.link_up_for("192.168.8.148", every=[]))
+        self.assertIsNone(netiface.link_up_for("192.0.2.148", every=[]))
         self.assertIsNone(netiface.link_up_for("miner.local", every=[self.LAN]))   # rule 8: never resolved
 
 

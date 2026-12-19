@@ -597,7 +597,7 @@ def main(argv=None, environ=None, isatty=None, clock=time.monotonic, sleep=time.
 
     # guards: nothing has been opened yet
     if _literal_ipv4(args.host) is None:
-        print("hs_probe: refused: --host must be a literal IPv4 address such as 192.168.8.50 "
+        print("hs_probe: refused: --host must be a literal IPv4 address such as 192.0.2.50 "
               "(no name, port, scheme or path)", file=err)
         return 2
     ddir = data_dir(environ)
