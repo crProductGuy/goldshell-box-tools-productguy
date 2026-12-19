@@ -5060,3 +5060,52 @@ alerts land in a log and a local toast. Phone alerts were left out on purpose: t
 exists and a public topic would publish the alert text, so that is a new open question rather than a silent default.
 Verified: tests pass; on a copy of the real log it raised nothing. Not verified: the toast, and an alert end to end on a
 live fault.
+
+## 2026-12-17, session 93f00373 (continued): the security pass on the alert watcher, and the fixes
+
+Goal, in the owner's words: "run the security pass on hs_alert", then "484 a" (fix the findings, one branch and PR).
+A fresh read-only reviewer, not the author, was given a written threat model and told not to edit. It found no command
+injection (alert text reaches the toast only through an environment variable) and no route to the network or power
+control, but three gaps that defeated the tool's purpose: any bad input ended the unattended loop silently; a byte-order
+mark or a changed header made it read nothing and say nothing; and nothing alerted when the poller or the watcher went
+quiet, the same "unnoticed for a day" failure it exists to catch. It also found log-line forgery through a newline in a
+box name, a NUL that crashed the toast before the state was saved, a full history replay after any state loss, string
+timestamp comparison, a partial last line read as data, path arguments that could overwrite the poll file, and nan or inf
+readings that were not treated as a dead miner. Side effect to record: the reviewer started one real, benign toast on the
+owner's PC while probing, despite a brief that said to avoid launching real toasts with hostile text.
+Decision: the owner chose to fix all findings in one branch with a test per finding (the other options were only the
+three high ones, or leaving it). Alternative considered and not taken: patching the old module in place. The module was
+rewritten around positional columns, a tail read, a validated state file and a guarded loop instead, because most
+findings shared one cause: it trusted its input.
+Built: every loop pass is guarded and errors are logged once; the file is read from its tail as positional columns,
+tolerant of a byte-order mark and bad bytes; a state file of the wrong shape is replaced; a new box is seeded from the end
+of the file so nothing is replayed; timestamps are parsed, junk and future ones dropped; everything written or shown has
+control characters stripped and length capped; the toast catches every error, uses the full path to PowerShell, and is
+capped per run; a silent poller or box raises its own alert and a state heartbeat is written; paths that are the poll
+file, each other, or a symbolic link are refused. 47 tests (the old 21 rewritten, a test per finding).
+Verified: the new tests pass; a dry run on a copy of the real poll log raised nothing; the live watcher was swapped to
+the fixed code and wrote a state file in the new shape.
+Not verified: the symbolic-link refusal (that test skips on an account without the right to make links); an alert end to
+end on a live fault; the toast on a real desktop. Left out and stated in the module: the one-hour blind spot after a
+daylight-saving fall-back, restarts older than the last day while the watcher was down, and the watcher alerting about
+its own death (it writes a heartbeat for something else to read).
+
+## 2026-12-18, session 93f00373 (continued): the new plug, a stray address, and a decision already on record
+
+Goal, in the owner's words: "update the HW details: the HS105 has been reassigned a new address and name ... The new
+HS110 for the PSU supplying the 2 HS BOXES has its address now ... Check that you can read it." (The address is
+left out of this log on purpose.)
+The new meter plug was read-only checked (relay on, 292 W, the same figure as the owner's own watt meter, expected MAC at
+the expected address) and the hardware file and its page were updated. The same scan showed a third plug at an address
+that used to belong to the SC-BOX; the owner said it is another household plug, and a search of the live config, hooks,
+settings, scheduled tasks and the Startup folder found nothing that still points at it, so nothing was removed. The old
+standalone SC-BOX tool that hard-codes it is disabled and not running.
+Finding that changed the plan: the search showed the public repo's tests still carry the owner's real subnet. The agent
+proposed swapping the fixtures and, on its own reasoning, called the subnet weak evidence and leaned toward leaving the
+history. That contradicted a decision the owner made on 2026-11-07 (full scrub including history, "defense in depth")
+and a memory note recording it; the agent had not consulted either. The owner answered "486 a" to the narrow proposal;
+the agent held the build because the decision on record is larger, the leak-check half would block every push until the
+history is rewritten, and the prepared brief wants a replacement map shown first. The owner then chose a read-only
+inventory (gate 1) as the next step. It is running in a read-only subagent; no repository edit has been made for it.
+Not verified: the inventory result; the router reservation (an owner report, the agent cannot open the router page).
+Left out: any fixture change, any rule change in the leak check, any history rewrite (all waiting for the map).
